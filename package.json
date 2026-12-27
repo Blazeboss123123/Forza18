@@ -1,0 +1,26 @@
+{
+  "name": "kazeyama-online",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node tools/build.mjs",
+    "cars": "node tools/bake-car-d.mjs",
+    "dev": "node tools/serve.mjs --port 5175"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "description": "Arcade racer for the browser: city and mountain, four cars, rooms for eight friends.",
+  "license": "MIT",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}
