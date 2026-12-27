@@ -12,7 +12,7 @@
   "dependencies": {
     "ws": "^8.23.4"
   },
-  "description": "Arcade racer for the browser: city and mountain, four cars, rooms for eight friends.",
+  "description": "Arcade racer for the browser: a mountain forest road, four cars, rooms for eight friends.",
   "license": "MIT",
   "main": "server.mjs",
   "engines": {

@@ -100,10 +100,6 @@ export const CARS = {
     head: [[.52, .465], [.66, .565], [.84, .625], [.85, .585], [.74, .505], [.60, .452]], mouth: [[-.9, .175], [.38, .175], [.44, .235], [.34, .275], [-.9, .290]], intake: [[.50, .175], [.80, .20], [.80, .33], [.60, .33]], vent: [[-.70, .42], [-.98, .52], [-1.02, .74], [-.90, .80], [-.70, .66]], mirror: [.965, .930, .62], antenna: false, spoiler: { y: 1.185, z: -2.10, w: .86 }, h: .021, plate: ['11-50', '507'],
   },
 };
-// Rides that only stand at the kerb
-export const VAN = { top: [[-2.36, 1.75], [-1.5, 1.76], [.2, 1.74], [1.0, 1.70], [1.35, 1.55], [1.75, 1.12], [2.1, .93], [2.32, .82]], wide: [[-2.33, .84], [-2.2, .895], [-1.0, .915], [1.0, .915], [2.0, .90], [2.33, .82]], roof: [[-2, .5], [0, .5], [1, .5]], k: { deck: .10, wing: .03, haunch: .03, cab: .05, join: .02, nose: .08, tail: .05 }, face: [[.15, 2.26], [.4, 2.29], [1.8, 2.27]], crown: .03, tumble: .05, wing: [.7, .55, 1.34, .1, .1, .3], haunch: [.7, .55, -1.36, .1, .1, .3], noseLean: .02, noseCurve: .05, flare: 0, ymax: 1.86,
-  side: [[-2.0, 1.12], [-2.0, 1.55], [.95, 1.53], [1.38, 1.12]], belt: 1.0, front: [[-.9, 1.12], [.72, 1.12], [.68, 1.52], [-.9, 1.55]], frontZ: [.9, 9], back: [[-.9, 1.14], [.68, 1.14], [.66, 1.52], [-.9, 1.54]], backZ: [-9, -2.1], backY: 1.0, panel: [0, .40, .3, .02, .01], lamps: 'block', lamp: { x: .78, y: .88, w: .05, h: .13, r: .01 }, plateY: .56, head: [[.50, .66], [.50, .80], [.78, .80], [.78, .66]], heads: 'square', mirror: [.98, 1.16, 1.18], antenna: false, h: .05 };
-CARS.van = VAN;
 
 function design(over) {
 const D = { ...DEFAULT, ...over }, K = D.k, top = curve(D.top), wide = curve(D.wide), low = curve(D.low), roof = curve(D.roof), face = curve(D.face);
@@ -155,12 +151,12 @@ return function designBody() {
   cutOut('gap', p => (p[2] > 1.9 ? MOUTH(p[0], p[1]) : .5), ['blackPlastic', .014]); cutOut('gap', p => (p[2] > 1.7 ? INTAKE(p[0], p[1]) : .5), ['blackPlastic', .012]);
   cutOut('carbon', p => p[1] - (p[2] < -1.75 ? .325 : .205 + .02 * step(1.6, 2.2, p[2])));
   // Shut lines
-  const line = (f, on) => D.lite ? 0 : lineAt(f, on), lineAt = (f, on) => cutOut('gap', (p, n) => (on(p, n) ? abs(f(p)) - .0021 : .5));
+  const line = (f, on) => lineAt(f, on), lineAt = (f, on) => cutOut('gap', (p, n) => (on(p, n) ? abs(f(p)) - .0021 : .5));
   line(p => DOOR(p[2], p[1]), p => p[0] > .45 && p[1] < 1.17); line(p => HOOD(p[0], p[2]), (p, n) => n[1] > .4 && p[2] > .74 && p[1] > .5); line(p => LID(p[0], p[2]), (p, n) => n[1] > .3 && p[2] < -1.60 && p[1] > .85);
   put('paint', m);
 
   // Small solids
-  const put0 = put; if (D.lite) { return { D, parts0: parts }; }
+  const put0 = put;
   const lathe = (mat, c, prof, axis = 2, mirror = true, seg = 28) => { const o = { pos: [], nor: [], idx: [] }, n = prof.length; for (let i = 0; i <= seg; i++) { const t = i / seg * 6.2832, C = Math.cos(t), S = Math.sin(t); prof.forEach(([r, a], j) => { const q = prof[max(j - 1, 0)], w = prof[min(j + 1, n - 1)], dr = w[0] - q[0], da = w[1] - q[1], l = hypot(dr, da) || 1, nr = -da / l, na = dr / l; const P = axis === 2 ? [C * r, S * r, a] : [C * r, a, S * r], N = axis === 2 ? [C * nr, S * nr, na] : [C * nr, na, S * nr]; o.pos.push(c[0] + P[0], c[1] + P[1], c[2] + P[2]); o.nor.push(...N); }); } for (let i = 0; i < seg; i++) for (let j = 0; j + 1 < n; j++) { const a = i * n + j, b = a + n; o.idx.push(a, a + 1, b, b, a + 1, b + 1); } put(mat, o, mirror); };
   const rear = (x, y) => { let a = -2.6, b = -1.9; for (let k = 0; k < 40; k++) { const c = (a + b) / 2; if (shape(x, y, c) > 0) a = c; else b = c; } return b; }, fore = (x, y) => { let a = 2.6, b = 1.5; for (let k = 0; k < 40; k++) { const c = (a + b) / 2; if (shape(x, y, c) > 0) a = c; else b = c; } return b; };
   const tube = (mat, pts, r, closed = true, mirror = true) => { const o = { pos: [], nor: [], idx: [] }, n = pts.length, K = 10; for (let i = 0; i < n; i++) { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], T = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hypot(...T), t = T.map(v => v / l), U = [0, 0, 1], X = [U[1] * t[2] - U[2] * t[1], U[2] * t[0] - U[0] * t[2], U[0] * t[1] - U[1] * t[0]], xl = hypot(...X), u = X.map(v => v / xl), w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]]; for (let k = 0; k < K; k++) { const c = Math.cos(k / K * 6.2832), s = Math.sin(k / K * 6.2832), N = [0, 1, 2].map(q => u[q] * c + w[q] * s); o.pos.push(...N.map((v, q) => pts[i][q] + v * r)); o.nor.push(...N); const A = i * K + k, B = i * K + (k + 1) % K, C = ((i + 1) % n) * K + k, D = ((i + 1) % n) * K + (k + 1) % K; if (closed || i < n - 1) o.idx.push(A, C, B, B, C, D); } } put(mat, o, mirror); };
@@ -192,4 +188,3 @@ return function designBody() {
 }
 }
 export const designCar = id => design(CARS[id])();
-export const designCoarse = (id, h) => design({ ...CARS[id], h, lite: true })();

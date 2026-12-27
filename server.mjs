@@ -1,6 +1,6 @@
 // Game server: hands out the page and passes messages between the players of a room. Start: node server.mjs (PORT from the environment).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public'), PORT = +process.env.PORT || 3000, MAX = 8, MAPS = ['city', 'ridge'], CARS = ['kaze', 'tora', 'bison', 'raiden'];
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public'), PORT = +process.env.PORT || 3000, MAX = 8, MAP = 'ridge', CARS = ['kaze', 'tora', 'bison', 'raiden'];
 const page = fs.readFileSync(path.join(ROOT, 'index.html')), etag = '"' + crypto.createHash('sha1').update(page).digest('hex').slice(0, 16) + '"', small = fs.existsSync(path.join(ROOT, 'index.html.br')) ? fs.readFileSync(path.join(ROOT, 'index.html.br')) : null; // packed by the build, a free server has no power for it
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0]; if (url === '/health') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, rooms: rooms.size, players: [...rooms.values()].reduce((a, r) => a + r.players.size, 0) }));
@@ -20,7 +20,7 @@ wss.on('connection', ws => {
     const now = Date.now(); tokens = Math.min(120, tokens + (now - last) * .08); last = now; if (--tokens < 0) return; let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
     if (!me) {
       if (m.t !== 'join') return; const want = typeof m.room === 'string' ? m.room.toUpperCase().slice(0, 4) : null; if (want) { room = rooms.get(want); if (!room) return say({ ws }, { t: 'no', why: `There is no room ${clean(want)} right now.` }); if (room.players.size >= MAX) { room = null; return say({ ws }, { t: 'no', why: 'That room is full.' }); } }
-      else { if (rooms.size > 500) return say({ ws }, { t: 'no', why: 'The server is full.' }); const c = code(); rooms.set(c, room = { code: c, map: MAPS.includes(m.map) ? m.map : 'city', conditions: /^[a-z]{2,10}$/.test(m.conditions) ? m.conditions : 'dynamic', players: new Map(), host: null, race: null, fin: [], born: now }); }
+      else { if (rooms.size > 500) return say({ ws }, { t: 'no', why: 'The server is full.' }); const c = code(); rooms.set(c, room = { code: c, map: MAP, conditions: /^[a-z]{2,10}$/.test(m.conditions) ? m.conditions : 'dynamic', players: new Map(), host: null, race: null, fin: [], born: now }); }
       clearTimeout(hello); me = { id: ++ids, ws, name: clean(m.name) || 'Driver ' + ids, look: look(m), dents: [] }; room.host ??= me.id; say(me, { t: 'welcome', id: me.id, room: room.code, host: room.host, map: room.map, conditions: room.conditions, age: (now - room.born) / 1000, players: [...room.players.values()].map(face) }); all(room, { t: 'in', p: face(me) }); room.players.set(me.id, me); return;
     }
     if (m.t === 's') { if (nums(m.d, 19)) all(room, { t: 's', i: me.id, d: m.d }, me); }

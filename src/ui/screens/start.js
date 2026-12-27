@@ -2,7 +2,7 @@
 import { h } from '../dom.js';
 import { t } from '../lang.js';
 import { wordmark } from '../brand.js';
-import { MODES, TIPS, MAPS } from '../data.js';
+import { MODES, TIPS } from '../data.js';
 import { entry, hints } from '../widgets.js';
 import { createLeaves } from '../leaves.js';
 
@@ -40,7 +40,7 @@ function list(items, line) {
 
 /** data: { focus: index of the entry that gets the focus } */
 export function menu(ctx, { focus = 0 } = {}) {
-  const ROUTE = ctx.map().routes[0]?.id, here = ctx.store.get('map') || 'city', there = here === 'city' ? 'ridge' : 'city';
+  const ROUTE = ctx.map().routes[0]?.id;
   const line = h('p.line');
   const nav = list([
     ['Play with friends', () => ctx.go('online'), 'Open a room and send the link. Up to eight cars.'],
@@ -48,7 +48,6 @@ export function menu(ctx, { focus = 0 } = {}) {
     [MODES.time.name, () => ctx.go('conditions', { mode: 'time', route: ROUTE }), t(MODES.time.text) + '.'],
     [MODES.free.name, () => ctx.go('conditions', { mode: 'free' }), t(MODES.free.text) + '.'],
     ['Garage', () => ctx.go('garage'), 'Four cars, paint and rims.'],
-    ['Map: ' + MAPS[here], () => { ctx.store.set('map', there); location.search = '?map=' + there; }, t('Switch to {0}. The game loads again.', MAPS[there])],
     ['Settings', () => ctx.go('settings'), 'Graphics, camera, sound and controls.'],
   ], line);
   const el = h('section.screen.s-menu', { 'aria-label': 'Main menu' }, h('div.word', { html: wordmark() }), h('div.foot', {}, nav, line), hints(['ok', 'Select']));
@@ -57,7 +56,7 @@ export function menu(ctx, { focus = 0 } = {}) {
 
 /** data: { mode, name } name = route or place shown under the title */
 export function pause(ctx, { mode = 'free', name = '', online = null } = {}) {
-  const invite = async b => { const url = `${location.origin}/?room=${online.room}&map=${ctx.store.get('map') || 'city'}`; try { await navigator.clipboard.writeText(url); b.firstChild.textContent = 'Link copied'; } catch { prompt('Send this link to your friends', url); } };
+  const invite = async b => { const url = `${location.origin}/?room=${online.room}`; try { await navigator.clipboard.writeText(url); b.firstChild.textContent = 'Link copied'; } catch { prompt('Send this link to your friends', url); } };
   const items = online ? [
     ['Resume', () => ctx.emit('resume')], ['Copy invite link', e => invite(e.currentTarget)],
     online.host && !online.racing && ['Start race', () => ctx.emit('race', { mode: 'time' })], online.host && !online.racing && ['Start drift battle', () => ctx.emit('race', { mode: 'drift' })],

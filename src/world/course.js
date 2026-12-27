@@ -20,8 +20,8 @@ function banner(layout) {
   g.fillStyle = '#b6e012'; g.beginPath(); g.moveTo(0, 0); g.lineTo(372, 0); g.lineTo(300, 216); g.lineTo(0, 216); g.fill(); g.fillRect(0, 216, 420, 72);
   g.fillStyle = '#17191b'; g.beginPath(); g.moveTo(92, 36); g.lineTo(212, 36); g.lineTo(244, 68); g.lineTo(244, 190); g.lineTo(124, 190); g.lineTo(92, 158); g.fill();
   g.fillStyle = '#b6e012'; g.font = `italic 700 142px ${FONT}`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('K', 166, 118);
-  g.fillStyle = '#17191b'; g.textAlign = 'left'; g.font = `italic 700 196px ${FONT}`; g.fillText(layout.city ? 'STREET RACE' : 'DRIFT TRIAL', 392, 118, 1080);
-  g.fillStyle = '#b6e012'; g.font = `italic 700 54px ${FONT}`; g.fillText(layout.city ? 'KAZEMACHI' : 'KAZEYAMA', 470, 254); g.fillStyle = '#e9ebea'; g.font = `italic 500 44px ${FONT}`; g.textAlign = 'right'; g.fillText(layout.city ? 'CITY CIRCUIT' : 'RIDGE ROAD', 1480, 254);
+  g.fillStyle = '#17191b'; g.textAlign = 'left'; g.font = `italic 700 196px ${FONT}`; g.fillText('DRIFT TRIAL', 392, 118, 1080);
+  g.fillStyle = '#b6e012'; g.font = `italic 700 54px ${FONT}`; g.fillText('KAZEYAMA', 470, 254); g.fillStyle = '#e9ebea'; g.font = `italic 500 44px ${FONT}`; g.textAlign = 'right'; g.fillText('RIDGE ROAD', 1480, 254);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; return t;
 }
 
@@ -59,7 +59,7 @@ export function createCourse(engine, layout, route) {
   // Instanced helpers share the layout of the scatter shaders: iA = place and scale, iB = turn, lean, seed
   const instanced = (base, count) => { const data = new Float32Array(count * 8), buf = new THREE.InstancedInterleavedBuffer(data, 8), g = new THREE.InstancedBufferGeometry(); buf.setUsage(THREE.DynamicDrawUsage); g.index = base.index; for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.setAttribute('iA', new THREE.InterleavedBufferAttribute(buf, 4, 0)); g.setAttribute('iB', new THREE.InterleavedBufferAttribute(buf, 4, 4)); g.instanceCount = 0; return { data, buf, g, base }; };
   // White posts with an orange reflector
-  const posts = [], near = {}; for (let i = layout.city ? n : 6; i < n; i += Math.round(22 / step)) for (const s of [-1, 1]) { const o = L.width[i] / 2 + .95, x = L.x[i] + L.tz[i] * o * s, z = L.z[i] - L.tx[i] * o * s, e = layout.nearestRoad(x, z, near); if (e.edge < .7 || Math.hypot(x - cp.x, z - cp.z) < 7) continue; posts.push([x, layout.terrainAt(x, z) - .1, z, 1, Math.atan2(L.tx[i], L.tz[i]), 0, 0, .5]); }
+  const posts = [], near = {}; for (let i = 6; i < n; i += Math.round(22 / step)) for (const s of [-1, 1]) { const o = L.width[i] / 2 + .95, x = L.x[i] + L.tz[i] * o * s, z = L.z[i] - L.tx[i] * o * s, e = layout.nearestRoad(x, z, near); if (e.edge < .7 || Math.hypot(x - cp.x, z - cp.z) < 7) continue; posts.push([x, layout.terrainAt(x, z) - .1, z, 1, Math.atan2(L.tx[i], L.tz[i]), 0, 0, .5]); }
   const post = instanced(new THREE.BoxGeometry(.115, 1.05, .05, 1, 1, 1).translate(0, .525, 0), posts.length); posts.forEach((p, i) => post.data.set(p, i * 8)); post.g.instanceCount = posts.length;
   if (posts.length)
   place(post.g, createMaterial({ name: 'marker post', scatter: true, surface: 'void surface(inout Surface s){ float h=vRelH; float o=step(.70,h)*step(h,.83); s.albedo=mix(vec3(.60,.61,.60),vec3(.85,.16,.012),o)*(.86+.2*vnoise3(vWP*9.))*mix(.55,1.,smoothstep(0.,.3,h)); s.roughness=.55; s.emissive=vec3(.5,.08,.0)*o*.25; }' }), { cascades: [0, 1] });

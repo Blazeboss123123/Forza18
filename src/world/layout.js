@@ -32,7 +32,7 @@ export { decodeEdge };
 
 // What the tyres feel. grip multiplies the tyre friction, roughness is the shake in 0..1, drag is a rolling resistance factor.
 export const SURFACES = {
-  asphalt: { grip: 1.12, roughness: 0.08, drag: 0.012 }, dirt: { grip: 0.94, roughness: 0.3, drag: 0.02 }, gravel: { grip: 0.8, roughness: 0.55, drag: 0.04 },
+  asphalt: { grip: 1.68, roughness: 0.08, drag: 0.012 }, dirt: { grip: 0.94, roughness: 0.3, drag: 0.02 }, gravel: { grip: 0.8, roughness: 0.55, drag: 0.04 },
   litter: { grip: 0.7, roughness: 0.5, drag: 0.06 }, grass: { grip: 0.72, roughness: 0.42, drag: 0.055 }, mud: { grip: 0.58, roughness: 0.45, drag: 0.09 },
   rock: { grip: 0.85, roughness: 0.9, drag: 0.05 }, wood: { grip: 0.88, roughness: 0.38, drag: 0.016 }, water: { grip: 0.55, roughness: 0.5, drag: 0.16 },
 };

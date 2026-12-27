@@ -7,7 +7,7 @@ const DEG = Math.PI / 180;
 //   roughness  0..1, strength of the fine bumps that only the suspension sees
 //   drag       rolling resistance coefficient
 export const SURFACES = {
-  asphalt: { type: 'asphalt', grip: 1.12, roughness: 0.08, drag: 0.012 },
+  asphalt: { type: 'asphalt', grip: 1.68, roughness: 0.08, drag: 0.012 },
   wood:    { type: 'wood',    grip: 0.88, roughness: 0.38, drag: 0.016 },
   dirt:    { type: 'dirt',    grip: 0.94, roughness: 0.30, drag: 0.020 },
   gravel:  { type: 'gravel',  grip: 0.80, roughness: 0.55, drag: 0.040 },
@@ -84,9 +84,9 @@ export const TUNE = {
 
   steering: {
     lowSpeedAngle: 36 * DEG,
-    slipShare: 0.62,                   // how much of the front tyre peak a full input asks for
+    slipShare: 0.71,                   // how much of the front tyre peak a full input asks for
     minAngle: 3.6 * DEG,
-    keyRate: [7.8, 3.4], keyRateSpeed: 42, returnBoost: 1.9,
+    keyRate: [7.8, 5.4], keyRateSpeed: 42, returnBoost: 1.9,
     padRate: 13, follow: 19, smooth: 45, lead: 0.02,
     ackermann: 0.6,
   },
@@ -101,7 +101,7 @@ export const TUNE = {
     alignSpring: 14, alignLimit: 0.25, straightDamping: 3,
     // Traction control: allowed drive slip relative to the peak slip: straight ahead, with full steering, in a slide.
     // Turning in loosens it less at speed, so that fast bends stay calm on full throttle.
-    tractionStraight: 0.55, tractionTurn: [1.0, 0.4], tractionTurnSpeed: [14, 40], tractionDrift: 2.1, tractionBand: 0.7,
+    tractionStraight: 0.55, tractionTurn: [0.75, 0.4], tractionTurnSpeed: [14, 40], tractionDrift: 2.1, tractionBand: 0.7,
     slideAngle: [7 * DEG, 20 * DEG],   // drift angle where grip driving ends, and where a slide is fully meant
     airLevel: 7.0, airDamping: 3.4,
   },

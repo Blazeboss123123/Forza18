@@ -42,7 +42,6 @@ export const MODEL = { name: 'Kaze GT', specs: [['Power', '740 hp'], ['Torque', 
 
 export const MEDALS = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
 
-export const MAPS = { city: 'Kazemachi City', ridge: 'Kazeyama Ridge' };
 
 /** Defaults for the settings object. Percent values are 0..100, renderScale 50..100. */
 export const SETTINGS = {

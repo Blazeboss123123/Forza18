@@ -2,7 +2,6 @@
 import { Engine } from './core/engine.js';
 import { createUI } from './ui/index.js';
 import { createWorld } from './world/world.js';
-import { createCity } from './city/world.js';
 import { PAINTS, RIMS } from './ui/data.js';
 import { createFx, buildCarSet, createAudio } from './world/parts.js';
 import { createCar } from './assets/car/index.js';
@@ -12,7 +11,7 @@ import { createQuality, guessLevel } from './game/quality.js';
 import { store } from './game/store.js';
 
 const canvas = document.getElementById('view'), root = document.getElementById('ui'), params = new URLSearchParams(location.search);
-const room = /^[a-z]{4}$/i.test(params.get('room') || '') ? params.get('room').toUpperCase() : null, MAP = ['city', 'ridge'].includes(params.get('map')) ? params.get('map') : store.get('map') || 'city'; store.set('map', MAP);
+const room = /^[a-z]{4}$/i.test(params.get('room') || '') ? params.get('room').toUpperCase() : null, MAP = 'ridge';
 let game = null; const early = [];
 // How often the graphics card dropped this page. Reading the storage can fail when the browser blocks it.
 const losses = n => { try { if (n !== undefined) sessionStorage.setItem('lost', n); return +sessionStorage.getItem('lost') || 0; } catch { return n || 0; } };
@@ -25,14 +24,14 @@ async function boot() {
   const level = params.get('q') || (losses() > 1 ? 'low' : ui.settings.quality !== 'auto' ? ui.settings.quality : guessLevel(probe)); probe.getExtension('WEBGL_lose_context')?.loseContext();
   const engine = new Engine(canvas, { quality: level }), quality = createQuality(engine, canvas); quality.resize(); addEventListener('resize', () => quality.resize());
   await Promise.all(['italic 500 20px KZ', 'italic 700 20px KZ'].map(f => document.fonts.load(f))).catch(() => {}); // the arch prints with this font
-  const world = await (MAP === 'city' ? createCity : createWorld)(engine, (p, l) => step(p * 0.86, l));
+  const world = await createWorld(engine, (p, l) => step(p * 0.86, l));
   step(0.88, 'The car'); await new Promise(r => setTimeout(r, 0));
   const garage = store.get('garage') || {}, set = buildCarSet(garage.car), car = createCar(engine, set), ghostCar = createGhost(engine, set), audio = createAudio(), fx = createFx(engine, world.layout); fx.setCar(car.root);
   const dress = (c, look) => { c.setPaint(PAINTS.find(x => x.id === look.paint) || PAINTS[0]); c.setRim((RIMS.find(x => x.id === look.rim) || RIMS[0]).srgb); return c; };
   const makeCar = async (look, remote = true) => { await new Promise(f => setTimeout(f, 0)); const c = createCar(engine, buildCarSet(look.car), { remote }); c.root.visible = !remote; return dress(c, look); }, dropCar = c => { engine.removeMesh(c.root); c.root.traverse(o => o.geometry?.dispose()); };
   const L = world.layout, found = new Set(store.get('lanterns') || []);
   ui.setMap({ size: L.size, roads: L.roads.map(r => ({ id: r.id, width: 6, closed: false, points: Array.from({ length: Math.ceil(r.n / 4) + 1 }, (_, i) => { const k = Math.min(r.n - 1, i * 4); return [r.x[k], r.z[k]]; }) })),
-    routes: L.routes.filter(r => r.id === 'bergkamm' || r.id === 'city').map(r => ({ id: r.id, name: r.name, text: ROUTE_TEXT[r.id], length: r.lengthM, closed: true, climb: r.climb, points: Array.from({ length: Math.floor(r.line.x.length / 4) }, (_, i) => [r.line.x[i * 4], r.line.y ? r.line.y[i * 4] : 0, r.line.z[i * 4]]), checkpoints: r.checkpoints, medals: Object.fromEntries(Object.entries(world.medals[r.id].time).map(([k, v]) => [k, v * 3])), driftMedals: world.medals[r.id].drift })),
+    routes: L.routes.filter(r => r.id === 'bergkamm').map(r => ({ id: r.id, name: r.name, text: ROUTE_TEXT[r.id], length: r.lengthM, closed: true, climb: r.climb, points: Array.from({ length: Math.floor(r.line.x.length / 4) }, (_, i) => [r.line.x[i * 4], r.line.y ? r.line.y[i * 4] : 0, r.line.z[i * 4]]), checkpoints: r.checkpoints, medals: Object.fromEntries(Object.entries(world.medals[r.id].time).map(([k, v]) => [k, v * 3])), driftMedals: world.medals[r.id].drift })),
     lanterns: L.lanterns.map((l, i) => ({ id: i, x: l.x, z: l.z, found: found.has(i), hint: l.hint })) });
   game = createGame({ map: MAP, makeCar, dropCar, engine, world, car, ghostCar, audio, ui, fx, canvas, quality }); window.__game = game; window.__engine = engine; window.__world = world; window.__car = car; window.__fx = fx;
   game.applyGarage(garage); if (losses() > 1) ui.settings.quality = 'auto'; game.applySettings(); if (losses() > 1) { quality.set('low'); quality.top = 1; } game.setConditions(store.get('conditions') || 'dynamic');
@@ -46,7 +45,7 @@ async function boot() {
   if (room && !params.has('play')) game.join({ room }).catch(e => ui.setScreen('online', { error: e.message }));
   window.__ready = true; setTimeout(() => losses(0), 600000); // ten good minutes forgive old losses
 }
-const ROUTE_TEXT = { waldrunde: 'Fast bends through maples and cedars, then down to the creek and through the ford.', schreinpfad: 'Up to the shrine, through the red gates and back into the valley in tight hairpins.', bergkamm: 'A paved loop over the ridge.', city: 'One lap through Kazemachi.' };
+const ROUTE_TEXT = { waldrunde: 'Fast bends through maples and cedars, then down to the creek and through the ford.', schreinpfad: 'Up to the shrine, through the red gates and back into the valley in tight hairpins.', bergkamm: 'A paved loop over the ridge.' };
 // The graphics card can drop a page when it is overloaded. Then the game starts again by itself, one quality level lower after the second time.
 canvas.addEventListener('webglcontextlost', e => {
   e.preventDefault(); if (window.__lost) return; window.__lost = true; const n = losses() + 1; losses(n);

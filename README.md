@@ -1,8 +1,8 @@
 # Kazeyama Online
 
-A racing game for the browser. Two maps (Kazemachi city, Kazeyama mountain road), four cars, and private rooms for up to eight friends. Races start by day and slide into nightfall or a thunderstorm by the last lap.
+A racing game for the browser. A mountain forest road, four cars, and private rooms for up to eight friends. Races start by day and slide into nightfall or a thunderstorm by the last lap.
 
-![City circuit at nightfall](screenshots/nightfall.jpg)
+![The mountain road at nightfall](screenshots/nightfall.jpg)
 
 ## Run it
 
@@ -27,7 +27,7 @@ W A S D or arrows drive, Space handbrake, C view, R reset and repair, L lights, 
 
 ## Change it
 
-`npm install`, edit `src/`, then `npm run build` and commit `public/`. Car bodies are drawn in `src/assets/car/d/`, run `npm run cars` after changing one. The city plan is `src/city/plan.js`, day and weather are `src/game/daytime.js`, the server is `server.mjs`.
+`npm install`, edit `src/`, then `npm run build` and commit `public/`. Car bodies are drawn in `src/assets/car/d/`, run `npm run cars` after changing one. Day and weather are `src/game/daytime.js`, the server is `server.mjs`.
 
 ## Credits
 
